@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studiius</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- TELA DE AUTENTICAÇÃO -->
+  <section id="authView" class="auth-wrapper">
+    <div class="auth-card">
+      <p class="eyebrow">SEJA BEM-VINDO(A)</p>
+
+      <div id="loginBox">
+        <h1 class="auth-title">Entre na sua conta</h1>
+        <p class="subtitle">Continue sua jornada de aprendizado.</p>
+
+        <form id="loginForm" class="auth-form" onsubmit="return false;">
+          <label class="field">
+            <span>E-mail</span>
+            <input id="loginEmail" type="email" placeholder="seu@email.com" required />
+          </label>
+
+          <label class="field">
+            <span>Senha</span>
+            <div class="password-box">
+              <input id="loginPassword" type="password" placeholder="Sua senha" required />
+              <button type="button" class="toggle-pass" data-target="loginPassword">Mostrar</button>
+            </div>
+          </label>
+
+          <div class="auth-meta-row">
+            <span>Acesso seguro à sua conta</span>
+            <button type="button" id="forgotPasswordBtn" class="link-btn">Esqueceu sua senha?</button>
+          </div>
+
+          <button id="loginSubmitBtn" type="button" class="btn btn-primary btn-full">Entrar</button>
+        </form>
+
+        <p class="auth-switch">
+          Ainda não tem uma conta?
+          <button type="button" id="showSignupBtn" class="link-btn strong-link">Cadastre-se</button>
+        </p>
+      </div>
+
+      <div id="signupBox" class="hidden">
+        <h1 class="auth-title">Crie sua conta</h1>
+        <p class="subtitle">Cadastre-se para começar a aprender.</p>
+
+        <form id="signupForm" class="auth-form" onsubmit="return false;">
+          <label class="field">
+            <span>Nome completo</span>
+            <input id="signupName" type="text" placeholder="Seu nome completo" required />
+          </label>
+
+          <label class="field">
+            <span>E-mail</span>
+            <input id="signupEmail" type="email" placeholder="seu@email.com" required />
+          </label>
+
+          <label class="field">
+            <span>Senha</span>
+            <div class="password-box">
+              <input id="signupPassword" type="password" minlength="6" placeholder="Crie uma senha" required />
+              <button type="button" class="toggle-pass" data-target="signupPassword">Mostrar</button>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Confirmar senha</span>
+            <div class="password-box">
+              <input id="signupConfirmPassword" type="password" minlength="6" placeholder="Repita a senha" required />
+              <button type="button" class="toggle-pass" data-target="signupConfirmPassword">Mostrar</button>
+            </div>
+          </label>
+
+          <button id="signupSubmitBtn" type="button" class="btn btn-primary btn-full">Criar minha conta</button>
+        </form>
+
+        <p class="auth-switch">
+          Já tem uma conta?
+          <button type="button" id="showLoginBtn" class="link-btn strong-link">Entrar</button>
+        </p>
+      </div>
+
+      <p id="authMessage" class="auth-message" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- ÁREA DO ALUNO / ADM -->
+  <div id="app" class="desktop-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo">Studiius</span>
+        <span id="roleBadge" class="brand-tag">Área do Aluno</span>
+      </div>
+
+      <div class="topbar-user">
+        <span id="userGreeting" class="user-greeting">Olá, Estudante!</span>
+        <button id="logoutBtn" class="btn btn-outline" type="button">Sair</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Navegação principal">
+        <nav class="nav-list">
+          <button class="nav-item active" data-tab="inicio" type="button">Início</button>
+          <button class="nav-item" data-tab="cursos" type="button">Cursos e aulas</button>
+          <button class="nav-item" data-tab="salvos" type="button">Cursos salvos</button>
+          <button class="nav-item" data-tab="configuracoes" type="button">Configurações</button>
+          <button id="adminNavBtn" class="nav-item hidden" data-tab="admin" type="button">Painel ADM</button>
+        </nav>
+
+        <div class="sidebar-card">
+          <p class="eyebrow">FOCO ATUAL</p>
+          <strong>Resumo + Dificuldade</strong>
+          <p>Leia o resumo passo a passo, escolha a dificuldade e a quantidade de exercícios.</p>
+        </div>
+      </aside>
+
+      <main class="content">
+        <!-- INÍCIO -->
+        <section id="tab-inicio" class="tab-panel active">
+          <div class="hero-card">
+            <p class="eyebrow">SUA JORNADA DE APRENDIZADO</p>
+            <h1 id="welcomeTitle">Bem-vindo(a)!</h1>
+            <p class="subtitle">
+              Escolha uma matéria, leia o resumo detalhado e fácil de entender, defina a dificuldade e faça quantos exercícios quiser.
+            </p>
+            <div class="hero-actions">
+              <button id="goToCoursesBtn" class="btn btn-primary" type="button">Explorar catálogo</button>
+              <button id="goToSavedBtn" class="btn btn-ghost" type="button">Ver cursos salvos</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-label">Cursos disponíveis</span>
+              <strong id="statTotalCourses" class="stat-value">6</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Cursos salvos</span>
+              <strong id="statSavedCourses" class="stat-value">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Em andamento</span>
+              <strong id="statInProgressCourses" class="stat-value">0</strong>
+            </article>
+          </div>
+        </section>
+
+        <!-- CURSOS E AULAS -->
+        <section id="tab-cursos" class="tab-panel">
+          <div class="section-header">
+            <p class="eyebrow">CATÁLOGO</p>
+            <h2>Cursos e aulas</h2>
+          </div>
+
+          <div class="toolbar">
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="Buscar curso (ex.: Matemática, Química, Física...)"
+            />
+            <select id="sortSelect" class="select-control" aria-label="Ordenar por tempo">
+              <option value="default">Ordenar: Padrão</option>
+              <option value="time-asc">Tempo: menor para maior</option>
+              <option value="time-desc">Tempo: maior para menor</option>
+            </select>
+            <select id="filterSelect" class="select-control" aria-label="Filtrar cursos">
+              <option value="all">Todos os cursos</option>
+              <option value="novo">Novos</option>
+              <option value="saved">Salvos</option>
+              <option value="progress">Em andamento</option>
+            </select>
+          </div>
+
+          <div id="coursesGrid" class="courses-grid"></div>
+        </section>
+
+        <!-- ATIVIDADES DO CURSO -->
+        <section id="tab-atividades" class="tab-panel">
+          <div class="activity-topbar">
+            <button id="backToCoursesBtn" class="btn btn-ghost" type="button">← Voltar para cursos</button>
+            <div class="activity-top-actions">
+              <button id="openTopicPracticeBtn" class="btn btn-primary" type="button">
+                Resumo detalhado e Exercícios →
+              </button>
+              <button id="activitySaveToggleBtn" class="btn btn-outline" type="button">Salvar curso</button>
+              <button id="activityPauseBtn" class="btn btn-danger-outline" type="button">Sair do andamento</button>
+            </div>
+          </div>
+
+          <div class="activity-header-card">
+            <div>
+              <p id="activityCourseArea" class="eyebrow">ÁREA DO CURSO</p>
+              <h2 id="activityCourseTitle">Matemática</h2>
+              <p id="activityCourseMeta" class="subtitle">15 Horas • Atividades práticas</p>
+            </div>
+
+            <div class="progress-box">
+              <div class="progress-labels">
+                <span>Progresso das atividades</span>
+                <strong id="activityProgressText">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="activityProgressFill" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="activity-workspace">
+            <div class="activity-list-card">
+              <h3>Lista de atividades e aulas</h3>
+              <p class="muted">Marque as atividades conforme for concluindo:</p>
+              <div id="activityItemsList" class="activity-items"></div>
+            </div>
+
+            <div class="activity-notes-card">
+              <h3>Caderno de anotações</h3>
+              <p class="muted">Resumos, fórmulas ou dúvidas desta matéria:</p>
+              <textarea
+                id="activityNotesInput"
+                class="notes-textarea"
+                rows="10"
+                placeholder="Escreva suas anotações aqui..."
+              ></textarea>
+              <div class="form-actions">
+                <button id="saveNotesBtn" class="btn btn-primary" type="button">Salvar anotações</button>
+                <span id="notesFeedback" class="feedback-msg"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA DE RESUMO LONGO + DIFICULDADE + QUANTIDADE DE EXERCÍCIOS -->
+        <section id="tab-pratica-assunto" class="tab-panel">
+          <div class="activity-topbar">
+            <button id="backToActivityBtn" class="btn btn-ghost" type="button">← Voltar para o curso</button>
+            <span id="practiceCourseBadge" class="brand-tag">Matemática</span>
+          </div>
+
+          <div id="practiceIntroCard" class="summary-setup-card">
+            <p class="eyebrow">RESUMO COMPLETO E FÁCIL DE ENTENDER</p>
+            <h2 id="practiceSummaryTitle">Resumo de Matemática</h2>
+            <div id="practiceLongSummary" class="long-summary-blocks"></div>
+
+            <div class="quiz-ask-row">
+              <label class="field">
+                <span>Escolha a dificuldade</span>
+                <select id="quizDifficultySelect">
+                  <option value="basico">Básico (conceitos diretos e passo a passo)</option>
+                  <option value="intermediario" selected>Intermediário (aplicação e interpretação)</option>
+                  <option value="avancado">Avançado (desafios e análise completa)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Quantos exercícios você quer fazer?</span>
+                <select id="quizCountSelect">
+                  <option value="2">2 exercícios</option>
+                  <option value="3" selected>3 exercícios</option>
+                  <option value="4">4 exercícios</option>
+                  <option value="6">6 exercícios</option>
+                </select>
+              </label>
+
+              <button id="startQuizBtn" class="btn btn-primary" type="button">Começar exercícios</button>
+            </div>
+          </div>
+
+          <div id="quizActiveArea" class="quiz-active-card hidden">
+            <div class="quiz-progress-bar">
+              <span id="quizStepLabel" class="eyebrow">PERGUNTA 1 DE 3</span>
+              <span id="quizTopicBadge" class="badge-saved">Tema • Dificuldade</span>
+            </div>
+
+            <h3 id="quizQuestionText" class="quiz-question-title"></h3>
+            <div id="quizOptionsGrid" class="options-grid"></div>
+
+            <div id="quizImmediateFeedback" class="exercise-feedback hidden"></div>
+
+            <div class="exercise-actions">
+              <button id="quizConfirmBtn" class="btn btn-primary" type="button">Confirmar resposta</button>
+              <button id="quizNextBtn" class="btn btn-ghost hidden" type="button">Próxima pergunta →</button>
+            </div>
+          </div>
+
+          <div id="quizResultArea" class="quiz-result-card hidden">
+            <div class="result-header">
+              <div>
+                <p class="eyebrow">DESEMPENHO FINAL</p>
+                <h3 id="resultHeadline">Você acertou 0 de 0 (0%)</h3>
+                <p id="resultSubtext" class="muted"></p>
+              </div>
+              <button id="restartQuizBtn" class="btn btn-outline" type="button">Mudar dificuldade / quantidade</button>
+            </div>
+
+            <div class="topic-breakdown-section">
+              <h4>Aproveitamento por tema</h4>
+              <div id="topicBreakdownList" class="topic-breakdown-grid"></div>
+            </div>
+
+            <div id="topicVideosSection" class="recommendation-box hidden">
+              <h4>Videoaulas recomendadas por tema</h4>
+              <p id="recommendationSummary" class="muted"></p>
+              <div id="recommendedVideosList" class="topic-video-groups"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CURSOS SALVOS -->
+        <section id="tab-salvos" class="tab-panel">
+          <div class="section-header section-header-row">
+            <div>
+              <p class="eyebrow">SEU PROGRESSO</p>
+              <h2>Cursos salvos e em andamento</h2>
+            </div>
+            <button id="clearAllSavedBtn" class="btn btn-danger-outline" type="button">Limpar salvos</button>
+          </div>
+
+          <div id="savedCoursesGrid" class="courses-grid"></div>
+        </section>
+
+        <!-- CONFIGURAÇÕES -->
+        <section id="tab-configuracoes" class="tab-panel">
+          <div class="section-header">
+            <p class="eyebrow">CONTA</p>
+            <h2>Configurações</h2>
+          </div>
+
+          <div class="settings-layout">
+            <div class="profile-card">
+              <div id="profileAvatar" class="avatar-circle">AB</div>
+              <h3 id="profileName">Estudante</h3>
+              <p id="profileHandle" class="muted">@estudante</p>
+              <p id="profileEmail" class="muted"></p>
+            </div>
+
+            <form id="profileForm" class="settings-form" onsubmit="return false;">
+              <label class="field">
+                <span>Nome completo</span>
+                <input id="profileNameInput" type="text" required />
+              </label>
+
+              <label class="field">
+                <span>Nome de usuário (@handle)</span>
+                <input id="profileHandleInput" type="text" placeholder="ex.: anabeatriz" />
+              </label>
+
+              <label class="field">
+                <span>Idioma da plataforma</span>
+                <select id="languageSelect">
+                  <option value="pt-BR">Português (Brasil)</option>
+                  <option value="en">English</option>
+                  <option value="es">Español</option>
+                </select>
+              </label>
+
+              <label class="checkbox-field">
+                <input id="notificationsCheckbox" type="checkbox" checked />
+                <span>Receber lembretes de estudo e notificações</span>
+              </label>
+
+              <div class="form-actions">
+                <button id="saveProfileBtn" class="btn btn-primary" type="button">Salvar configurações</button>
+                <span id="settingsFeedback" class="feedback-msg"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PAINEL ADM -->
+        <section id="tab-admin" class="tab-panel">
+          <div class="section-header">
+            <p class="eyebrow">ADMINISTRAÇÃO DO SISTEMA</p>
+            <h2>Painel ADM — Cadastrar nova questão</h2>
+            <p class="subtitle">Adicione novas questões por curso, tema e dificuldade para os alunos praticarem.</p>
+          </div>
+
+          <form id="adminQuestionForm" class="settings-form" onsubmit="return false;">
+            <div class="admin-grid-2">
+              <label class="field">
+                <span>Curso</span>
+                <select id="adminCourseSelect">
+                  <option value="mat">Matemática</option>
+                  <option value="qui">Química</option>
+                  <option value="fis">Física</option>
+                  <option value="ing">Inglês</option>
+                  <option value="his">História</option>
+                  <option value="geo">Geografia</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Dificuldade</span>
+                <select id="adminDifficultySelect">
+                  <option value="basico">Básico</option>
+                  <option value="intermediario" selected>Intermediário</option>
+                  <option value="avancado">Avançado</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Tema da questão</span>
+              <input id="adminTopicInput" type="text" placeholder="Ex.: Eletroquímica / Pilhas" required />
+            </label>
+
+            <label class="field">
+              <span>Enunciado da pergunta</span>
+              <input id="adminQuestionInput" type="text" placeholder="Digite a pergunta..." required />
+            </label>
+
+            <div class="admin-grid-2">
+              <label class="field">
+                <span>Alternativa 1</span>
+                <input id="adminOpt0" type="text" placeholder="Opção A" required />
+              </label>
+              <label class="field">
+                <span>Alternativa 2</span>
+                <input id="adminOpt1" type="text" placeholder="Opção B" required />
+              </label>
+              <label class="field">
+                <span>Alternativa 3</span>
+                <input id="adminOpt2" type="text" placeholder="Opção C" required />
+              </label>
+              <label class="field">
+                <span>Alternativa 4</span>
+                <input id="adminOpt3" type="text" placeholder="Opção D" required />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Alternativa correta</span>
+              <select id="adminCorrectSelect">
+                <option value="0">Alternativa 1</option>
+                <option value="1">Alternativa 2</option>
+                <option value="2">Alternativa 3</option>
+                <option value="3">Alternativa 4</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Explicação da resposta</span>
+              <input id="adminExplanationInput" type="text" placeholder="Explique por que a resposta correta está certa..." required />
+            </label>
+
+            <div class="form-actions">
+              <button id="saveAdminQuestionBtn" class="btn btn-primary" type="button">Salvar questão</button>
+              <span id="adminFeedback" class="feedback-msg"></span>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
